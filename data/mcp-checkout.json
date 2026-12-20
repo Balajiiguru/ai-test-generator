@@ -1,0 +1,42 @@
+{
+  "jira": {
+    "key": "DEMO-101",
+    "summary": "Apply a discount code at checkout",
+    "story": "As a shopper, I want to apply a discount code so that I can see the updated order total.",
+    "acceptanceCriteria": [
+      {"id":"AC-1","text":"A valid discount code updates the discount and order total.","kind":"positive","priority":"high","input":"SAVE10","expected":"Discount applied; total $90.00"},
+      {"id":"AC-2","text":"An expired discount code displays an error and leaves the total unchanged.","kind":"negative","priority":"high","input":"EXPIRED","expected":"Code expired; total $100.00"},
+      {"id":"AC-3","text":"Removing an applied code restores the original total.","kind":"regression","priority":"medium","input":"SAVE10","expected":"Total $100.00"},
+      {"id":"AC-4","text":"Discount eligibility is enforced for guest users.","kind":"edge","priority":"medium","input":"","expected":"Eligibility rules need clarification"}
+    ]
+  },
+  "figma": {
+    "id": "mock-design:checkout:12",
+    "screen": "Checkout summary",
+    "controls": [
+      {"id":"promo-input","role":"textbox","name":"Discount code"},
+      {"id":"apply","role":"button","name":"Apply code"},
+      {"id":"remove","role":"button","name":"Remove code"},
+      {"id":"status","role":"status","name":"Discount feedback"},
+      {"id":"total","role":"region","name":"Order summary"}
+    ]
+  },
+  "github": {
+    "ref": "mock-repo:checkout:pr-42",
+    "changedFiles": ["src/checkout/discount.ts", "src/checkout/summary.ts"],
+    "behaviors": [
+      {"criterion":"AC-1","ref":"src/checkout/discount.ts#applyDiscount","note":"Valid codes update discount and recalculate total."},
+      {"criterion":"AC-2","ref":"src/checkout/discount.ts#validateDiscount","note":"Expired codes return an error without changing total."},
+      {"criterion":"AC-3","ref":"src/checkout/summary.ts#removeDiscount","note":"Removal resets discount and recalculates total."}
+    ]
+  },
+  "playwright": {
+    "ref":"mock-snapshot:checkout",
+    "route":"/checkout",
+    "states": [
+      {"criterion":"AC-1","observations":[{"role":"textbox","name":"Discount code"},{"role":"button","name":"Apply code"},{"role":"status","name":"Discount feedback"},{"role":"region","name":"Order summary"}]},
+      {"criterion":"AC-2","observations":[{"role":"textbox","name":"Discount code"},{"role":"button","name":"Apply code"},{"role":"status","name":"Discount feedback"},{"role":"region","name":"Order summary"}]},
+      {"criterion":"AC-3","observations":[{"role":"textbox","name":"Discount code"},{"role":"button","name":"Apply code"},{"role":"button","name":"Remove code"},{"role":"region","name":"Order summary"}]}
+    ]
+  }
+}
